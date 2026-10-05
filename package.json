@@ -1,9 +1,9 @@
 {
   "name": "@aiotic/mcp",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "MCP server for the AIOTIC Integrator Guide: search the docs, read endpoint contracts and examples; hosted docs mode over Streamable HTTP; optional local-only tenant tools.",
   "license": "MIT",
-  "author": "DevOps Company <info@devopscompany.nl>",
+  "author": "DevOps Company <dev@aiotic.ai>",
   "homepage": "https://developers.aiotic.ai/ai/mcp-server",
   "repository": {
     "type": "git",

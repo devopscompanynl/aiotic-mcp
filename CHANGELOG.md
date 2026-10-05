@@ -8,6 +8,18 @@ the revision. The hosted endpoint `https://mcp.aiotic.ai/mcp` always serves the 
 
 ## Unreleased
 
+## 0.2.1 — 2026-10-05
+
+### Fixed
+
+- The release workflow handed npm the packed file as `package/<file>`, a path npm reads as a GitHub repository, so
+  0.2.0 never reached npm. The path now starts with `./`. The server is the one of 0.2.0, unchanged; 0.2.1 is the first
+  version on npm.
+
+### Changed
+
+- The author contact in the package metadata is `dev@aiotic.ai`.
+
 ## 0.2.0 — 2026-10-05
 
 First release on npm: `npx -y @aiotic/mcp`. Verified against AIOTIC API 1.0.0.

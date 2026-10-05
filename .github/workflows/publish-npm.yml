@@ -202,9 +202,12 @@ jobs:
           set -euo pipefail
           # A pre-release must not become what "npm install" picks by default.
           tag=latest; case "$VERSION" in *-*) tag=next ;; esac
+          # The file must be named with a leading "./": npm reads "package/<file>" as the GitHub repository
+          # package/<file> and tries to clone it.
+          file="./package/$TARBALL"
           case "$MODE" in
             stage)
-              npm stage publish "package/$TARBALL" --access public --tag "$tag" --provenance
+              npm stage publish "$file" --access public --tag "$tag" --provenance
               {
                 echo "### $PACKAGE $VERSION is staged on npm"
                 echo ""
@@ -212,7 +215,7 @@ jobs:
               } >> "$GITHUB_STEP_SUMMARY"
               ;;
             direct)
-              npm publish "package/$TARBALL" --access public --tag "$tag" --provenance
+              npm publish "$file" --access public --tag "$tag" --provenance
               echo "### $PACKAGE $VERSION is published on npm (dist-tag $tag)" >> "$GITHUB_STEP_SUMMARY"
               ;;
             *)
