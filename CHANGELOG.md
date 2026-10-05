@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to the AIOTIC MCP server (`@aiotic/mcp`). The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
+Dates are release dates. Every version carries the edition of the
+[AIOTIC Integrator Guide](https://developers.aiotic.ai) that was current when it was released; the release notes name
+the revision. The hosted endpoint `https://mcp.aiotic.ai/mcp` always serves the latest revision.
+
+## Unreleased
+
+## 0.2.0 — 2026-10-05
+
+First release on npm: `npx -y @aiotic/mcp`. Verified against AIOTIC API 1.0.0.
+
+### Added
+
+- **Docs mode** (the default, no keys): `search_guide`, `get_page`, `list_pages`, `list_endpoints`, `get_endpoint`,
+  `get_schema`, `get_example` and `get_status_lifecycle` answer from the guide and the public OpenAPI document that
+  ship inside the package. Nothing is fetched at run time.
+- **Tenant mode** (opt-in, stdio only): with `AIOTIC_BASE_URL` and `AIOTIC_API_KEY` in the environment the server adds
+  read tools for your own test tenant or the mock: `tenant_health`, `get_order_status`, `list_orders`,
+  `get_order_group`, `list_rejected_emails`, `get_customer`, `search_customers`, `list_products`, `get_product` and
+  `list_customer_products`. Write tools need `AIOTIC_MCP_ALLOW_WRITES=true`; deletes and `send_order_to_erp` need
+  `AIOTIC_MCP_ALLOW_DANGEROUS=true` as well, plus `confirm: true` in the call. Keys are read from the environment
+  only and are removed from everything the server returns.
+- **Streamable HTTP transport** (`--http <port>`, docs mode only) for running the server yourself: it refuses to start
+  when any tenant variable is set, limits requests per client address and can keep a usage log, a blocklist and
+  allow-lists for the `Host` and `Origin` headers.

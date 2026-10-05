@@ -1,0 +1,220 @@
+# Publishes a GitHub release of this repository to npm with trusted publishing: no token, npm trusts the identity of
+# this workflow (this repository, this file, the environment "npm"). The package is built and tested from the
+# release's tag in this run, so the provenance npm records names the commit the published files were built from.
+#
+# Two jobs. "build" installs, tests and packs; it has no publishing rights. "publish" holds the identity npm trusts
+# and runs nothing but npm itself on the packed file, so no dependency ever executes with the right to publish.
+#
+# By default the version is staged, not published: it becomes installable when a maintainer approves it on npmjs.com
+# with two-factor authentication. Runs when a release is published here, or by hand for an existing release (a
+# version that is already on npm is left alone).
+#
+# By hand, start it from the release tag, not from a branch: Actions → publish-npm → Run workflow → "Use workflow
+# from" → Tags → vX.Y.Z, or `gh workflow run publish-npm.yml --ref vX.Y.Z`. npm's provenance names the run's own ref
+# and commit as the source of the package, whatever a step checks out, so the run has to be on the tag it publishes.
+#
+# Switches (Settings → Secrets and variables → Actions → Variables):
+#   NPM_PUBLISH       must be "true"; while it is unset the workflow is skipped, not failed
+#   NPM_PUBLISH_MODE  "stage" (default) or "direct": publish at once, without the approval step. The trusted publisher
+#                     on npmjs.com must then allow "npm publish".
+name: publish-npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch: # choose the release tag under "Use workflow from"; a run from a branch is refused
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+env:
+  PACKAGE: '@aiotic/mcp'
+
+jobs:
+  build:
+    name: build and test the release
+    if: ${{ vars.NPM_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+      present: ${{ steps.registry.outputs.present }}
+      tarball: ${{ steps.pack.outputs.tarball }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - name: Resolve the release (the run itself must be on the release tag)
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          # npm's provenance records GITHUB_REF and GITHUB_SHA of this run as the source of the package. A release
+          # event runs on its tag. A manual run is on whatever it was started from, so it must be started from the
+          # tag: started from a branch it would attest that branch's newest commit for an older release.
+          # The tag is semantic versioning as the release writes it: vX.Y.Z, optionally -<pre-release>. Nothing else.
+          if [[ ! "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+            echo "::error::this run is on $GITHUB_REF, not on a release tag of the form vX.Y.Z. Start it from the tag: Actions → publish-npm → Run workflow → Use workflow from → Tags, or gh workflow run publish-npm.yml --ref vX.Y.Z"; exit 1
+          fi
+          tag="${GITHUB_REF#refs/tags/}"
+          if [ -n "$RELEASE_TAG" ] && [ "$RELEASE_TAG" != "$tag" ]; then
+            echo "::error::the release event is for $RELEASE_TAG, but the run is on $tag"; exit 1
+          fi
+          # npm records provenance for public repositories only; a version published without it stays without it.
+          if [ "$REPOSITORY_PRIVATE" != "false" ]; then
+            echo "::error::this repository is not public, so npm would publish $tag without provenance. Make the repository public, then run this workflow again with the tag."; exit 1
+          fi
+          draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')
+          if [ "$draft" != "false" ]; then
+            echo "::error::release $tag is a draft"; exit 1
+          fi
+          printf 'tag=%s\nversion=%s\n' "$tag" "${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "release $tag"
+      - uses: actions/checkout@v7 # the run's own ref and commit: the release tag
+        with: { persist-credentials: false }
+      - name: The checkout is the commit the provenance will name
+        shell: bash
+        run: |
+          set -euo pipefail
+          head=$(git rev-parse HEAD)
+          identity=$(git rev-parse --verify --quiet "${GITHUB_SHA}^{commit}") || { echo "::error::the commit of this run ($GITHUB_SHA) is not in the checkout"; exit 1; }
+          if [ "$head" != "$identity" ]; then
+            echo "::error::the checkout is at $head, but this run is identified as $identity; the provenance would name a commit that was not built"; exit 1
+          fi
+          echo "building $GITHUB_REF at $head"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: The tag and package.json must agree
+        shell: bash
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if [ "$name" != "$PACKAGE" ]; then echo "::error::package.json names $name, this workflow publishes $PACKAGE"; exit 1; fi
+          if [ "$version" != "$VERSION" ]; then echo "::error::the tag says $VERSION, package.json says $version"; exit 1; fi
+      - name: Is this version on npm already?
+        id: registry
+        shell: bash
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${PACKAGE/\//%2f}/$VERSION")
+          case "$code" in
+            200) echo "present=true"  >> "$GITHUB_OUTPUT"; echo "$PACKAGE $VERSION is on npm; nothing to publish" | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            404) echo "present=false" >> "$GITHUB_OUTPUT"; echo "$PACKAGE $VERSION is not on npm yet" ;;
+            *)   echo "::error::npm answered HTTP $code for $PACKAGE $VERSION; refusing to guess"; exit 1 ;;
+          esac
+      - name: Install, build and test
+        if: ${{ steps.registry.outputs.present == 'false' }}
+        run: |
+          npm ci --ignore-scripts
+          npm test
+      - name: Pack
+        id: pack
+        if: ${{ steps.registry.outputs.present == 'false' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/package"
+          npm pack --pack-destination "$RUNNER_TEMP/package"
+          tarball=$(ls "$RUNNER_TEMP/package")
+          test "$(wc -l <<<"$tarball")" -eq 1
+          sha256=$(sha256sum "$RUNNER_TEMP/package/$tarball" | cut -d' ' -f1)
+          printf 'tarball=%s\nsha256=%s\n' "$tarball" "$sha256" >> "$GITHUB_OUTPUT"
+          echo "packed $tarball (sha256 $sha256)"
+          tar -tzf "$RUNNER_TEMP/package/$tarball"
+      - uses: actions/upload-artifact@v7
+        if: ${{ steps.registry.outputs.present == 'false' }}
+        with:
+          name: package
+          path: ${{ runner.temp }}/package/*.tgz
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    name: hand the package to npm
+    needs: build
+    if: ${{ needs.build.outputs.present == 'false' }}
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write # trusted publishing
+      contents: read
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      TARBALL: ${{ needs.build.outputs.tarball }}
+      SHA256: ${{ needs.build.outputs.sha256 }}
+      MODE: ${{ vars.NPM_PUBLISH_MODE || 'stage' }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: package, path: package }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: The packed file is the one the build job tested
+        shell: bash
+        run: |
+          set -euo pipefail
+          # This job attests the run's ref and commit too: it must be the tag of the version it hands over.
+          if [ "$GITHUB_REF" != "refs/tags/v$VERSION" ]; then
+            echo "::error::this run is on $GITHUB_REF, the package is version $VERSION"; exit 1
+          fi
+          test -f "package/$TARBALL"
+          test "$(ls package | wc -l)" -eq 1
+          echo "$SHA256  package/$TARBALL" | sha256sum --check --strict
+          manifest=$(tar -xOzf "package/$TARBALL" package/package.json)
+          name=$(node -p 'JSON.parse(process.argv[1]).name' "$manifest")
+          version=$(node -p 'JSON.parse(process.argv[1]).version' "$manifest")
+          if [ "$name" != "$PACKAGE" ] || [ "$version" != "$VERSION" ]; then
+            echo "::error::the packed file is $name $version, expected $PACKAGE $VERSION"; exit 1
+          fi
+      - name: npm new enough for trusted and staged publishing
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: '' # setup-node's placeholder must not travel with a plain download
+        run: |
+          set -euo pipefail
+          enough() { node -e 'const [a, b] = process.argv[1].split(".").map(Number); process.exit(a > 11 || (a === 11 && b >= 15) ? 0 : 1)' "$1"; }
+          have=$(npm --version)
+          if ! enough "$have"; then
+            echo "npm $have is older than 11.15.0; updating npm"
+            npm install --global --no-audit --no-fund npm@^11.15.0
+            have=$(npm --version)
+            enough "$have" || { echo "::error::npm is still $have"; exit 1; }
+          fi
+          echo "npm $have"
+      - name: Stage or publish (trusted publishing, with provenance)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # A pre-release must not become what "npm install" picks by default.
+          tag=latest; case "$VERSION" in *-*) tag=next ;; esac
+          case "$MODE" in
+            stage)
+              npm stage publish "package/$TARBALL" --access public --tag "$tag" --provenance
+              {
+                echo "### $PACKAGE $VERSION is staged on npm"
+                echo ""
+                echo "It is not installable yet. Approve it on npmjs.com (package **$PACKAGE** → **Staged Packages**), or with \`npm stage list $PACKAGE\` and \`npm stage approve <stage-id>\`. Either way npm asks for two-factor authentication."
+              } >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            direct)
+              npm publish "package/$TARBALL" --access public --tag "$tag" --provenance
+              echo "### $PACKAGE $VERSION is published on npm (dist-tag $tag)" >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "::error::NPM_PUBLISH_MODE is '$MODE'; use 'stage' or 'direct'"; exit 1 ;;
+          esac

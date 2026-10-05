@@ -1,0 +1,56 @@
+{
+  "name": "@aiotic/mcp",
+  "version": "0.2.0",
+  "description": "MCP server for the AIOTIC Integrator Guide: search the docs, read endpoint contracts and examples; hosted docs mode over Streamable HTTP; optional local-only tenant tools.",
+  "license": "MIT",
+  "author": "DevOps Company <info@devopscompany.nl>",
+  "homepage": "https://developers.aiotic.ai/ai/mcp-server",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devopscompanynl/aiotic-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/devopscompanynl/aiotic-mcp/issues"
+  },
+  "type": "module",
+  "bin": {
+    "aiotic-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "data",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/index.js",
+    "start": "node dist/index.js",
+    "test": "npm run build && node test/smoke.mjs",
+    "prepack": "npm run build",
+    "stats": "node dist/stats.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "minisearch": "^7.2.0",
+    "mmdb-lib": "^3.0.3",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "aiotic",
+    "mcp",
+    "model-context-protocol",
+    "erp",
+    "integration"
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "erp-receive-request": {
+    "description": "Body AIOTIC POSTs to your ERP receive endpoint",
+    "value": {
+      "request_id": "550e8400-e29b-41d4-a716-446655440000",
+      "purchase_order": {
+        "order_number": "EB2500011645",
+        "order_date": "2026-01-14",
+        "delivery_date": "2026-02-01",
+        "currency": "EUR",
+        "total_price": 1234.56,
+        "additional_information": "Please deliver before noon.",
+        "supplier": {
+          "company": "Acme Supplies BV",
+          "contact_person": "P. Jansen",
+          "email": "orders@acme.example",
+          "address": {
+            "street": "Industrieweg 5",
+            "postal_code": "1234 AB",
+            "city": "Amsterdam",
+            "country": "NL"
+          }
+        },
+        "customer": {
+          "customer_id": "58931",
+          "company": "LUMITECH INSTALLATIES",
+          "contact_person": "J. de Boer",
+          "email": "info@lumitech.example",
+          "phone": "+31 55 123 4567",
+          "vat_id": "NL001234567B01",
+          "iban": null,
+          "bic": null,
+          "address": {
+            "street": "Ambachtsweg 12",
+            "postal_code": "7327 AA",
+            "city": "Apeldoorn",
+            "country": "NL"
+          }
+        },
+        "shipping_details": {
+          "recipient": {
+            "company": "LUMITECH INSTALLATIES",
+            "department": null,
+            "contact_person": "J. de Boer",
+            "email": null,
+            "phone": null,
+            "address": {
+              "street": "Ambachtsweg 12",
+              "postal_code": "7327 AA",
+              "city": "Apeldoorn",
+              "country": "NL"
+            }
+          },
+          "special_instructions": null
+        },
+        "items": [
+          {
+            "article_number": "PROD-001",
+            "description": "LED Driver 48V",
+            "quantity": 10,
+            "unit": "ST",
+            "price": 12.34,
+            "currency": "EUR",
+            "line_total": 123.4
+          }
+        ]
+      }
+    }
+  },
+  "erp-receive-response-accepted": {
+    "description": "Your endpoint accepted the order",
+    "value": {
+      "success": true,
+      "order_number": "SO-2026-00981"
+    }
+  },
+  "erp-receive-response-rejected": {
+    "description": "Your endpoint rejected the order (text is shown to the operator)",
+    "value": {
+      "success": false,
+      "error": "Unknown article number: PROD-999"
+    }
+  },
+  "order-status": {
+    "description": "GET /order_status/{request_id} response for a PROCESSED order",
+    "value": {
+      "request_id": "550e8400-e29b-41d4-a716-446655440000",
+      "status": "PROCESSED",
+      "timestamp": "2026-03-14T10:30:00",
+      "attachments": {
+        "PO-4711.pdf": {
+          "size": 125840,
+          "mime_type": "application/pdf"
+        }
+      },
+      "metadata": {
+        "source": "api",
+        "my_reference": "TICKET-8812"
+      },
+      "result": {
+        "order_number": "PO-4711",
+        "order_date": "2026-03-14",
+        "delivery_date": "2026-03-21",
+        "currency": "EUR",
+        "total_price": 123.4,
+        "supplier": {
+          "company": "Acme Supplies BV",
+          "contact_person": null,
+          "email": null,
+          "address": {
+            "street": "Industrieweg 5",
+            "postal_code": "1234 AB",
+            "city": "Amsterdam",
+            "country": "NL"
+          }
+        },
+        "customer": {
+          "customer_id": "58931",
+          "company": "LUMITECH INSTALLATIES",
+          "contact_person": "J. de Boer",
+          "email": "info@lumitech.example",
+          "phone": null,
+          "branch": null,
+          "vat_id": "NL001234567B01",
+          "iban": null,
+          "bic": null,
+          "address": {
+            "street": "Ambachtsweg 12",
+            "postal_code": "7327 AA",
+            "city": "Apeldoorn",
+            "country": "NL"
+          }
+        },
+        "shipping_details": null,
+        "items": [
+          {
+            "article_number": "PROD-001",
+            "customer_item_number": "LT-ART-001",
+            "description": "LED Driver 48V",
+            "quantity": 10,
+            "quantity_state": "Valid",
+            "unit": "ST",
+            "price": 12.34,
+            "currency": "EUR",
+            "line_total": 123.4
+          }
+        ],
+        "additional_information": null
+      },
+      "state": null,
+      "erp_ref": null,
+      "email_group_id": null,
+      "order_label": "PO-4711",
+      "retry_count": 0,
+      "next_retry_at": null,
+      "last_error": null
+    }
+  },
+  "upload-response-split": {
+    "description": "POST /order/raw/upload response when the e-mail was split into two orders",
+    "value": {
+      "request_id": "1c1f2a3e-0000-4000-8000-000000000001",
+      "split": true,
+      "email_group_id": "9b7e2b1c-0000-4000-8000-00000000abcd",
+      "orders": [
+        {
+          "request_id": "2c2f2a3e-0000-4000-8000-000000000002",
+          "status": "QUEUED",
+          "order_label": "PO-4711"
+        },
+        {
+          "request_id": "3c3f2a3e-0000-4000-8000-000000000003",
+          "status": "QUEUED",
+          "order_label": "PO-4712"
+        }
+      ]
+    }
+  },
+  "raw-upload-rejection": {
+    "description": "400 body when an uploaded e-mail is not a purchase order",
+    "value": {
+      "detail": {
+        "error": "not_a_purchase_order",
+        "message": "Email classified as 'quotation', not a purchase order — nothing to process.",
+        "request_id": "550e8400-e29b-41d4-a716-446655440000",
+        "category": "quotation",
+        "subject": "Offer 10531",
+        "language": "de",
+        "line_item_count": 25
+      }
+    }
+  },
+  "customer-upsert": {
+    "description": "PUT /customer/{number} body",
+    "value": {
+      "name": "LUMITECH INSTALLATIES",
+      "address": "Ambachtsweg 12",
+      "postal_code": "7327 AA",
+      "city": "Apeldoorn",
+      "vat_number": "NL001234567B01",
+      "email": "info@lumitech.example",
+      "phone_number": "+31 55 123 4567",
+      "contact_person": "J. de Boer"
+    }
+  },
+  "product-upsert": {
+    "description": "PUT /product/{item_number}/{language_code} body",
+    "value": {
+      "description": "LED Driver 48V 100W",
+      "remark": null
+    }
+  },
+  "customer-product-upsert": {
+    "description": "PUT /customer-product/{customer_number}/{customer_item_number} body",
+    "value": {
+      "item_number": "PROD-001",
+      "language_code": "nl"
+    }
+  },
+  "sync-events": {
+    "description": "Generic change-event format accepted by the SDK service at POST /erp/events",
+    "value": {
+      "events": [
+        {
+          "kind": "product",
+          "op": "upsert",
+          "item_number": "620206_01",
+          "language_code": "nl",
+          "description": "Kabel 3x1.5 mm² (100 m)"
+        },
+        {
+          "kind": "customer",
+          "op": "delete",
+          "number": "10577"
+        }
+      ]
+    }
+  }
+}

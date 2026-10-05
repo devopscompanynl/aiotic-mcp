@@ -1,0 +1,42 @@
+{
+  "guide_version": "revision 25",
+  "publication": {
+    "channel": "published",
+    "revision": 25,
+    "commit": "6515fde3ba6ccb79ca590ab8d9010682b78ca861",
+    "published_at": "2026-10-05T10:22:27Z",
+    "line": "Documentation revision 25 · Published 5 October 2026 · commit 6515fde"
+  },
+  "api_version": "1.0.0",
+  "site_url": "https://developers.aiotic.ai",
+  "generated_at": "2026-10-05T10:22:28.373Z",
+  "statuses": [
+    "QUEUED",
+    "PROCESSING",
+    "ATTENTION",
+    "PROCESSED",
+    "FAILED",
+    "RETRY_PENDING",
+    "MODIFIED",
+    "REPROCESSED",
+    "SENDING",
+    "SENT",
+    "CANCELED"
+  ],
+  "sendable": [
+    "PROCESSED",
+    "MODIFIED",
+    "ATTENTION"
+  ],
+  "landed": [
+    "PROCESSED",
+    "ATTENTION",
+    "MODIFIED",
+    "FAILED"
+  ],
+  "terminal": [
+    "SENT",
+    "CANCELED",
+    "REPROCESSED"
+  ]
+}
