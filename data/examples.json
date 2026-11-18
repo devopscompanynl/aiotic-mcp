@@ -4,7 +4,7 @@
     "value": {
       "request_id": "550e8400-e29b-41d4-a716-446655440000",
       "purchase_order": {
-        "order_number": "EB2500011645",
+        "order_number": "PO-2026-0417",
         "order_date": "2026-01-14",
         "delivery_date": "2026-02-01",
         "currency": "EUR",
@@ -224,14 +224,14 @@
         {
           "kind": "product",
           "op": "upsert",
-          "item_number": "620206_01",
+          "item_number": "CBL-3015",
           "language_code": "nl",
           "description": "Kabel 3x1.5 mm² (100 m)"
         },
         {
           "kind": "customer",
           "op": "delete",
-          "number": "10577"
+          "number": "40112"
         }
       ]
     }

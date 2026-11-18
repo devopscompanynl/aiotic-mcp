@@ -1,15 +1,15 @@
 {
-  "guide_version": "revision 26",
+  "guide_version": "revision 29",
   "publication": {
     "channel": "published",
-    "revision": 26,
-    "commit": "6989ad248070c45f5d77418b33c75303185482d4",
-    "published_at": "2026-10-05T11:08:57Z",
-    "line": "Documentation revision 26 · Published 5 October 2026 · commit 6989ad2"
+    "revision": 29,
+    "commit": "9b0ca41ec3a5cc2422464335dff024b6016e287c",
+    "published_at": "2026-11-18T22:04:49Z",
+    "line": "Documentation revision 29 · Published 18 November 2026 · commit 9b0ca41"
   },
   "api_version": "1.0.0",
   "site_url": "https://developers.aiotic.ai",
-  "generated_at": "2026-10-05T11:08:58.965Z",
+  "generated_at": "2026-11-18T22:04:50.818Z",
   "statuses": [
     "QUEUED",
     "PROCESSING",

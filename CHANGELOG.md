@@ -8,6 +8,18 @@ the revision. The hosted endpoint `https://mcp.aiotic.ai/mcp` always serves the 
 
 ## Unreleased
 
+## 0.3.0 — 2026-11-18
+
+### Changed
+
+- The API document and the guide that the package carries describe the additions of November 2026: bulk sync of
+  customers, products and customer item mappings, `source_updated_at` with its sort, an order's files and e-mail,
+  temporary refusals from the ERP receive endpoint, and the corrected rules for uploads and for answers without a
+  boolean `success`. `list_endpoints`, `get_endpoint`, `get_schema` and `search_guide` answer from them.
+- `upsert_customer` requires `data.name`, as the API does: a customer without a name is refused there with 422.
+- The description of `upload_order` says that a `request_id` which already exists restarts the processing of that
+  order, and that a tenant without direct uploads answers 409.
+
 ## 0.2.1 — 2026-10-05
 
 ### Fixed
