@@ -134,6 +134,7 @@
         "shipping_details": null,
         "items": [
           {
+            "line_id": "0b9d5a57-3c1e-4d0a-8f27-5e64c2a1b390",
             "article_number": "PROD-001",
             "customer_item_number": "LT-ART-001",
             "description": "LED Driver 48V",
@@ -148,6 +149,8 @@
         "additional_information": null
       },
       "state": null,
+      "review_notes": null,
+      "explanations": null,
       "erp_ref": null,
       "email_group_id": null,
       "order_label": "PO-4711",

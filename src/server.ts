@@ -63,7 +63,7 @@ export function buildServer({ tenant, onTool }: { tenant: TenantConfig | null; o
 
   server.registerTool('get_endpoint', {
     title: 'Get an endpoint contract',
-    description: 'Full contract of one endpoint by operationId (e.g. sendOrderToErp, uploadOrder, upsertCustomer) or "METHOD /path", or a webhook name (erpReceiveOrder, processingCompleted). Schemas are inlined.',
+    description: 'Full contract of one endpoint by operationId (e.g. sendOrderToErp, uploadOrder, upsertCustomer) or "METHOD /path", or the name of the outbound call (erpReceiveOrder). Schemas are inlined.',
     inputSchema: { ref: z.string().min(2).max(160) },
   }, observe('get_endpoint', async ({ ref }) => {
     const e = getEndpoint(ref);

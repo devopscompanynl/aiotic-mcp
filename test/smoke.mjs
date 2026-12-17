@@ -34,7 +34,11 @@ async function runStdio(envExtra, label, expectTenant) {
   const e = await client.callTool({ name: 'get_endpoint', arguments: { ref: 'sendOrderToErp' } });
   ok(JSON.parse(e.content[0].text).path === '/erp/send/{request_id}', 'get_endpoint wrong');
   const w = await client.callTool({ name: 'get_endpoint', arguments: { ref: 'erpReceiveOrder' } });
-  ok(JSON.parse(w.content[0].text).webhook === 'erpReceiveOrder', 'webhook lookup wrong');
+  const receive = JSON.parse(w.content[0].text);
+  ok(receive.webhook === 'erpReceiveOrder', 'webhook lookup wrong');
+  ok(['200', '409', '504'].every((s) => receive.responses?.[s]?.content?.['application/json']?.examples), 'an answer of the receive endpoint is missing');
+  const gone = await client.callTool({ name: 'get_page', arguments: { path: '/orders/processing-webhook' } });
+  ok(/does not call/.test(gone.content[0].text), 'the page that says the processing webhook is unavailable is missing');
   const sc = await client.callTool({ name: 'get_schema', arguments: { name: 'ErpReceiveResponse' } });
   ok(JSON.parse(sc.content[0].text).required.includes('success'), 'schema wrong');
   const p = await client.callTool({ name: 'get_page', arguments: { path: '/receiving/erp-receive-endpoint' } });

@@ -8,6 +8,21 @@ the revision. The hosted endpoint `https://mcp.aiotic.ai/mcp` always serves the 
 
 ## Unreleased
 
+## 0.4.0 — 2026-12-17
+
+### Changed
+
+- The API document and the guide that the package carries describe the additions of December 2026: review notes and
+  explanations on an order, a `code` on every refusal of `POST /erp/send`, the `unit` of a product, `line_id`, and the
+  statuses 409 and 504 that an ERP receive endpoint can answer with `success: false`, each with its own example in
+  `get_endpoint`. Corrected: what `article_number`
+  holds on a line that could not be resolved, and that `result` does not have an operator's changes.
+
+### Removed
+
+- The processing webhook from the API document. AIOTIC does not call it, so `get_endpoint` no longer knows
+  `processingCompleted`.
+
 ## 0.3.0 — 2026-11-18
 
 ### Changed
