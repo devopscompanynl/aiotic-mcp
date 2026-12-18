@@ -8,6 +8,27 @@ the revision. The hosted endpoint `https://mcp.aiotic.ai/mcp` always serves the 
 
 ## Unreleased
 
+## 0.4.1 — 2026-12-18
+
+### Changed
+
+- The instructions a client reads on connect list the key facts of the contracts as they are now: what the statuses
+  409 and 504 of a receive endpoint say with `success: false` and an `error` text, that `SEND_UNCONFIRMED` means "look
+  the order up in your ERP before you send again", that `request_id` is the idempotency key of a delivery to your ERP
+  and not of an upload, that `review_notes` stay on an order after edits and sends, that `result` does not have an
+  operator's corrections, and that a bulk sync removes every record it does not contain. They no longer say that master
+  data is never sent as a complete set. The facts are part of the data the package carries (`key_facts` in
+  `data/meta.json`) and are the same as in the guide's `llms.txt`.
+- The guide that the package carries describes Python SDK 0.3.0 as released.
+
+### Fixed
+
+- Section links in the results of `search_guide` now lead to the heading on the website. About one in nine did not:
+  headings that start with a digit, and headings with a dash, an arrow or a status badge, got a fragment that the site
+  does not have.
+- The greeting named the edition of the guide as "vrevision" followed by its number. It now reads
+  "AIOTIC Integrator Guide, revision" and the number.
+
 ## 0.4.0 — 2026-12-17
 
 ### Changed

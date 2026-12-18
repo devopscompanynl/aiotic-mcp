@@ -10,7 +10,7 @@ const load = <T>(name: string): T => JSON.parse(fs.readFileSync(path.join(DATA, 
 export interface GuideSection { heading: string; anchor: string; level: number; text: string }
 export interface GuidePage { path: string; section: string; title: string; url: string; summary: string; markdown: string; sections: GuideSection[] }
 export interface Publication { channel: string; revision: number | null; commit: string; published_at: string | null; line: string }
-export interface Meta { guide_version: string; publication?: Publication; api_version: string; site_url: string; statuses: string[]; sendable: string[]; landed: string[]; terminal: string[] }
+export interface Meta { guide_version: string; publication?: Publication; api_version: string; site_url: string; statuses: string[]; sendable: string[]; landed: string[]; terminal: string[]; key_facts: string[] }
 
 export const guide = load<GuidePage[]>('guide.json');
 export const openapi = load<any>('openapi.json');

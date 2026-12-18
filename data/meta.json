@@ -1,15 +1,15 @@
 {
-  "guide_version": "revision 31",
+  "guide_version": "revision 34",
   "publication": {
     "channel": "published",
-    "revision": 31,
-    "commit": "37a40f1ee9d73c02086a5a98a0b05524895f4aad",
-    "published_at": "2026-12-17T18:15:20Z",
-    "line": "Documentation revision 31 · Published 17 December 2026 · commit 37a40f1"
+    "revision": 34,
+    "commit": "d579ee6c38a3b406d20b883fa0f876551053d3c2",
+    "published_at": "2026-12-18T00:41:07Z",
+    "line": "Documentation revision 34 · Published 18 December 2026 · commit d579ee6"
   },
   "api_version": "1.0.0",
   "site_url": "https://developers.aiotic.ai",
-  "generated_at": "2026-12-17T18:15:21.450Z",
+  "generated_at": "2026-12-18T00:41:09.039Z",
   "statuses": [
     "QUEUED",
     "PROCESSING",
@@ -27,6 +27,16 @@
     "PROCESSED",
     "MODIFIED",
     "ATTENTION"
+  ],
+  "key_facts": [
+    "ERP receive endpoint: a JSON boolean `success` in your answer decides the outcome. `success: true` means the order is accepted, whatever the HTTP status. `success: false` needs a non-empty `error` text. With that text, the HTTP status says which of three things happened: `409` means your ERP already has this order from an earlier send, `504` means you do not know whether it was created, and any other status is a refusal: nothing was booked. Without an `error` text, or with an empty one, AIOTIC treats the outcome as unknown, also with `409`: the send ends in `SEND_UNCONFIRMED`.",
+    "`request_id` identifies one order and is the same every time AIOTIC delivers that order to your ERP. On your receive endpoint it is the idempotency key: look it up in your ERP on every delivery and answer with the existing order when you have it. It is not an idempotency key for uploads: an upload under a `request_id` that exists processes that order again, whatever its status, also when it was sent. After a lost answer, look the order up before you upload again.",
+    "`POST /erp/send/{request_id}`: a refusal has a `code`. `SEND_UNCONFIRMED` means AIOTIC does not know whether the order reached your ERP: look the `request_id` up in your ERP before you send again. `ERP_HAS_ORDER` means your ERP has the order: do not send again.",
+    "Statuses: QUEUED, PROCESSING, ATTENTION, PROCESSED, FAILED, RETRY_PENDING, MODIFIED, REPROCESSED, SENDING, SENT, CANCELED. An order can be sent from PROCESSED, MODIFIED, ATTENTION.",
+    "`review_notes` on the order status say why an order landed in `ATTENTION`: one note per reason. Decide on its `code`, show its `message`, and treat a code you do not know as a reason to involve a person. The notes stay through edits and sends, so a `MODIFIED` or `SENT` order can still have them: the current status says whether a person is still needed, not the presence of notes.",
+    "`result` on the status endpoints is what AIOTIC read from the document. The corrections of an operator are not in it (status `MODIFIED`); they are applied when the order is sent. Book from the payload your receive endpoint gets, not from `result`.",
+    "Master data (customers, products, customer item mappings): send a single record when it changes, or use a bulk sync (`POST /customer/bulk`, `/product/bulk`, `/customer-product/bulk`). A bulk sync replaces the complete data set: every record that the call does not contain is removed.",
+    "AIOTIC does not call a webhook when an order was processed: poll the order status. There is no endpoint to correct or cancel an order yet (a proposal only)."
   ],
   "landed": [
     "PROCESSED",

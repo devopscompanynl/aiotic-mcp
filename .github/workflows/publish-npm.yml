@@ -211,7 +211,7 @@ jobs:
               {
                 echo "### $PACKAGE $VERSION is staged on npm"
                 echo ""
-                echo "It is not installable yet. Approve it on npmjs.com (package **$PACKAGE** → **Staged Packages**), or with \`npm stage list $PACKAGE\` and \`npm stage approve <stage-id>\`. Either way npm asks for two-factor authentication."
+                echo "It is not installable yet. Approve it on npmjs.com (**Account Settings** → **Staged Packages** → **$PACKAGE** $VERSION), or with \`npm stage list $PACKAGE\` and \`npm stage approve <stage-id>\`. Either way npm asks for two-factor authentication."
               } >> "$GITHUB_STEP_SUMMARY"
               ;;
             direct)

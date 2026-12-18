@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const entry = path.join(here, '..', 'dist', 'index.js');
+const metaData = JSON.parse(fs.readFileSync(path.join(here, '..', 'data', 'meta.json'), 'utf8'));
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('AIOTIC_')));
 const fail = (label, msg) => { console.error(`✗ ${label}: ${msg}`); process.exit(1); };
 const assert = (label) => (cond, msg) => { if (!cond) fail(label, msg); };
@@ -26,6 +27,17 @@ async function runStdio(envExtra, label, expectTenant) {
   const transport = new StdioClientTransport({ command: 'node', args: [entry], env: { ...env, ...envExtra }, stderr: 'pipe' });
   const client = new Client({ name: 'smoke', version: '0' });
   await client.connect(transport);
+  // What a client reads on connect: the edition of the guide, and the key facts the package's data carries, whole.
+  const said = client.getInstructions() ?? '';
+  const edition = client.getServerVersion()?.version ?? '';
+  ok(edition === metaData.guide_version && /^(revision \d+|development preview)$/.test(edition), `the server names the guide edition as "${edition}"`);
+  ok(said.startsWith(`AIOTIC Integrator Guide, ${edition} (API v${metaData.api_version}).`), `the greeting is wrong: ${said.split('\n')[0]}`);
+  ok(!/vrevision|vdevelopment/.test(said), 'the greeting puts a "v" in front of the guide edition');
+  ok(Array.isArray(metaData.key_facts) && metaData.key_facts.length >= 5, 'data/meta.json carries no key facts');
+  ok(metaData.key_facts.every((f) => said.includes(`\n- ${f}\n`)), 'the instructions leave out or change a key fact of data/meta.json');
+  ok(said.split('\n').filter((l) => l.startsWith('- ')).length === metaData.key_facts.length, 'the instructions hold a fact that data/meta.json does not have');
+  ok(['`409`', '`504`', 'SEND_UNCONFIRMED', 'review_notes', 'bulk sync'].every((t) => said.includes(t)), 'the key facts miss a contract an assistant must know before it writes code');
+  ok(said.includes(expectTenant ? 'Tenant mode is active' : 'Docs mode: no tenant configured.'), 'the instructions do not say which mode is active');
   const tools = (await client.listTools()).tools.map((t) => t.name);
   ok(tools.includes('search_guide') && tools.includes('get_endpoint'), 'docs tools missing');
   ok(tools.includes('get_order_status') === expectTenant, `tenant tools ${expectTenant ? 'missing' : 'present'}`);
